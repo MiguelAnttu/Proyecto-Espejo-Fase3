@@ -30,8 +30,10 @@ export class TaskManagerService {
 
     private filtroActual: TipoFiltro = 'Todas';
 
-    constructor() {}
-
+    constructor() {
+    this.cargarTareas();
+    this.guardarTareas();
+}
     public getTareas(): Tarea[] {
 
         return this.tareas.filter(tarea => {
@@ -94,4 +96,53 @@ public cambiarFiltro(filtro: TipoFiltro): void {
     this.filtroActual = filtro;
 }
 
+private guardarTareas(): void {
+
+    localStorage.setItem(
+        'tareas',
+        JSON.stringify(this.tareas)
+    );
 }
+
+private sonTareas(datos: unknown): datos is Tarea[] {
+
+    return Array.isArray(datos) && datos.every((dato: unknown) => {
+
+        if (typeof dato !== 'object' || dato === null) {
+            return false;
+        }
+
+        const tarea = dato as Record<string, unknown>;
+
+        return typeof tarea['id'] === 'number'
+            && typeof tarea['titulo'] === 'string'
+            && (
+                tarea['prioridad'] === 'Alta' ||
+                tarea['prioridad'] === 'Media' ||
+                tarea['prioridad'] === 'Baja'
+            )
+            && typeof tarea['completada'] === 'boolean';
+    });
+}
+
+private cargarTareas(): void {
+
+    try {
+
+        const guardadas = localStorage.getItem('tareas');
+
+        if (guardadas !== null) {
+
+            const datos: unknown = JSON.parse(guardadas);
+
+            if (this.sonTareas(datos)) {
+                this.tareas = datos;
+            }
+        }
+
+    } catch {
+        console.error('Error al recuperar las tareas');
+    }
+}
+}
+
