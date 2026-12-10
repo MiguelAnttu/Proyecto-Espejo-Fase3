@@ -1,4 +1,4 @@
-import { Service } from '@angular/core';  
+import { Service } from '@angular/core';
 import { Injectable } from '@angular/core';
 import { Tarea, TipoFiltro } from '../interfaces/tarea.interfaces';
 
@@ -47,4 +47,51 @@ export class TaskManagerService {
             return true;
         }).map(tarea => ({ ...tarea }));
     }
+
+
+public agregarTarea(
+    titulo: string,
+    prioridad: Tarea['prioridad']
+): void {
+
+    if (titulo.trim() === '') {
+        return;
+    }
+
+    let id = Date.now();
+
+    while (this.tareas.some(tarea => tarea.id === id)) {
+        id++;
+    }
+
+    const nuevaTarea: Tarea = {
+        id: id,
+        titulo: titulo.trim(),
+        prioridad: prioridad,
+        completada: false
+    };
+
+    this.tareas.push(nuevaTarea);
+}
+
+public cambiarEstado(id: number): void {
+
+    this.tareas = this.tareas.map(tarea => {
+
+        if (tarea.id === id) {
+            return {
+                ...tarea,
+                completada: !tarea.completada
+            };
+        }
+
+        return tarea;
+    });
+}
+
+public cambiarFiltro(filtro: TipoFiltro): void {
+
+    this.filtroActual = filtro;
+}
+
 }
