@@ -1,5 +1,6 @@
 import { Service } from '@angular/core';
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Tarea, TipoFiltro } from '../interfaces/tarea.interfaces';
 
 @Injectable({
@@ -30,9 +31,10 @@ export class TaskManagerService {
 
     private filtroActual: TipoFiltro = 'Todas';
 
-    constructor() {
+    constructor(
+    @Inject(PLATFORM_ID) private platformId: object
+) {
     this.cargarTareas();
-    this.guardarTareas();
 }
     public getTareas(): Tarea[] {
 
@@ -98,12 +100,14 @@ public cambiarFiltro(filtro: TipoFiltro): void {
 
 private guardarTareas(): void {
 
-    localStorage.setItem(
-        'tareas',
-        JSON.stringify(this.tareas)
-    );
-}
+    if (isPlatformBrowser(this.platformId)) {
 
+        localStorage.setItem(
+            'tareas',
+            JSON.stringify(this.tareas)
+        );
+    }
+}
 private sonTareas(datos: unknown): datos is Tarea[] {
 
     return Array.isArray(datos) && datos.every((dato: unknown) => {
@@ -127,21 +131,24 @@ private sonTareas(datos: unknown): datos is Tarea[] {
 
 private cargarTareas(): void {
 
-    try {
+    if (isPlatformBrowser(this.platformId)) {
 
-        const guardadas = localStorage.getItem('tareas');
+        try {
 
-        if (guardadas !== null) {
+            const guardadas = localStorage.getItem('tareas');
 
-            const datos: unknown = JSON.parse(guardadas);
+            if (guardadas !== null) {
 
-            if (this.sonTareas(datos)) {
-                this.tareas = datos;
+                const datos: unknown = JSON.parse(guardadas);
+
+                if (this.sonTareas(datos)) {
+                    this.tareas = datos;
+                }
             }
-        }
 
-    } catch {
-        console.error('Error al recuperar las tareas');
+        } catch {
+            console.error('Error al recuperar las tareas');
+        }
     }
 }
 }
