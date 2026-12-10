@@ -1,0 +1,17 @@
+
+<div class="filtros">
+
+    @for (filtro of filtros; track filtro) {
+
+        <button
+            type="button"
+            class="btn-filtro"
+            [class.active]="filtroSeleccionado === filtro"
+            (click)="cambiarFiltro(filtro)"
+        >
+            {{ filtro }}
+        </button>
+
+    }
+
+</div>
