@@ -1,0 +1,27 @@
+
+<div
+    class="tarea"
+    [class.completada]="tarea.completada"
+    [class.prioridad-alta]="tarea.prioridad === 'Alta'"
+    [class.prioridad-media]="tarea.prioridad === 'Media'"
+    [class.prioridad-baja]="tarea.prioridad === 'Baja'"
+>
+
+    <span>{{ tarea.titulo }}</span>
+
+    <span>{{ tarea.prioridad }}</span>
+
+    <button
+        type="button"
+        (click)="cambiarEstado()"
+    >
+
+        @if (tarea.completada) {
+            Marcar como pendiente
+        } @else {
+            Marcar como completada
+        }
+
+    </button>
+
+</div>
