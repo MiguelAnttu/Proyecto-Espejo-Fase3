@@ -1,0 +1,25 @@
+
+<form (submit)="agregarTarea($event)">
+
+    <input
+        type="text"
+        name="titulo"
+        placeholder="Introduce una tarea"
+        [(ngModel)]="titulo"
+        required
+    >
+
+    <select
+        name="prioridad"
+        [(ngModel)]="prioridad"
+    >
+        <option value="Alta">Alta</option>
+        <option value="Media">Media</option>
+        <option value="Baja">Baja</option>
+    </select>
+
+    <button type="submit">
+        Añadir tarea
+    </button>
+
+</form>
